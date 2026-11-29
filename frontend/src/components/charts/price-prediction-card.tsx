@@ -717,7 +717,7 @@ export function PricePredictionCard({ symbol, currentPrice, className = '' }: Pr
             {/* Footer */}
             <div className="flex items-center justify-between text-[10.5px] text-text-faint font-mono pt-1 border-t border-border-default">
               <span>Ensemble: MF-Regression + Holt-Winters · {result.trainingBars} bars · {selectedPeriodObj.label}</span>
-              <span>{new Date(result.computedAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}</span>
+              <span suppressHydrationWarning>{new Date(result.computedAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}</span>
             </div>
           </div>
         )}

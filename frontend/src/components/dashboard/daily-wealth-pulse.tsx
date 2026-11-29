@@ -6,7 +6,7 @@
  * Highlights health resilience score, today's market catalyst, and 1-click priority actions.
  */
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -35,10 +35,12 @@ export function DailyWealthPulse({ className = '' }: DailyWealthPulseProps) {
   const router = useRouter();
   const portfolio = usePortfolio();
 
-  const [lastRefreshed, setLastRefreshed] = useState<string>(
-    new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })
-  );
+  const [lastRefreshed, setLastRefreshed] = useState<string>('');
   const [isRefreshing, setIsRefreshing] = useState(false);
+
+  useEffect(() => {
+    setLastRefreshed(new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }));
+  }, []);
 
   const handleRefresh = () => {
     setIsRefreshing(true);
@@ -159,8 +161,8 @@ export function DailyWealthPulse({ className = '' }: DailyWealthPulseProps) {
                 Live Sentinel
               </span>
             </div>
-            <p className="text-[11.5px] text-text-faint font-mono">
-              Consolidated analysis as of today · Updated {lastRefreshed} IST
+            <p suppressHydrationWarning className="text-[11.5px] text-text-faint font-mono">
+              Consolidated analysis as of today · Updated {lastRefreshed || 'Just now'} IST
             </p>
           </div>
         </div>
