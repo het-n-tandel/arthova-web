@@ -294,7 +294,10 @@ export function AssetActionModal({ assetType, mode, onClose }: Props) {
         body: JSON.stringify({ ...payload, assetType })
       });
       
-      if (!res.ok) throw new Error('Transaction failed');
+      if (!res.ok) {
+        const errJson = await res.json().catch(() => ({}));
+        throw new Error(errJson.error || 'Transaction failed');
+      }
       return res.json();
     },
     onSuccess: () => {

@@ -227,6 +227,12 @@ export async function POST(req: Request) {
     return NextResponse.json(resultHolding || { success: true });
   } catch (err: any) {
     console.error('Trade execution error:', err);
-    return NextResponse.json({ error: err.message || 'Transaction failed' }, { status: 400 });
+    const errMsg = err?.message || 'Transaction failed';
+    const isNetworkOrDb = err?.code === 'ENOTFOUND' || err?.code === 'ECONNREFUSED' || errMsg.includes('getaddrinfo') || errMsg.includes('connection');
+    const isClientValidation = errMsg.includes('Cannot remove') || errMsg.includes('Insufficient') || errMsg.includes('positive number') || errMsg.includes('required');
+    const statusCode = isNetworkOrDb ? 503 : (isClientValidation ? 400 : 500);
+    return NextResponse.json({
+      error: isNetworkOrDb ? 'Database connection unavailable. Please check network connectivity.' : errMsg
+    }, { status: statusCode });
   }
 }
