@@ -1,8 +1,27 @@
 import { handlers } from "@/auth";
 import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limiter";
-import { NextRequest } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 
-export const { GET } = handlers;
+function addCorsHeaders(res: Response, req: NextRequest): Response {
+  const origin = req.headers.get("origin");
+  if (origin) {
+    res.headers.set("Access-Control-Allow-Origin", origin);
+    res.headers.set("Access-Control-Allow-Credentials", "true");
+    res.headers.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+    res.headers.set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Requested-With, X-Auth-Return-Redirect");
+  }
+  return res;
+}
+
+export async function OPTIONS(req: NextRequest) {
+  const res = new NextResponse(null, { status: 204 });
+  return addCorsHeaders(res, req);
+}
+
+export async function GET(req: NextRequest) {
+  const res = await handlers.GET(req);
+  return addCorsHeaders(res, req);
+}
 
 export async function POST(req: NextRequest) {
   if (process.env.NODE_ENV === 'production') {
@@ -13,5 +32,6 @@ export async function POST(req: NextRequest) {
       return rateLimitResponse(rlResult);
     }
   }
-  return handlers.POST(req);
+  const res = await handlers.POST(req);
+  return addCorsHeaders(res, req);
 }
