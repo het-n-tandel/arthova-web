@@ -101,7 +101,14 @@ export default function RegisterPage() {
             <label className="text-[13px] font-medium text-text-primary">Date of Birth *</label>
             <div className="relative">
               <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-faint" />
-              <input required name="dateOfBirth" type="date" className="w-full bg-bg-base border border-border-default rounded-[8px] pl-10 pr-4 py-2.5 text-[14px] text-text-primary focus:outline-none focus:border-accent-brass transition-all" />
+              <input 
+                required 
+                name="dateOfBirth" 
+                type="date" 
+                min="1900-01-01"
+                max="2026-12-31"
+                className="w-full bg-bg-base border border-border-default rounded-[8px] pl-10 pr-4 py-2.5 text-[14px] text-text-primary focus:outline-none focus:border-accent-brass transition-all" 
+              />
             </div>
           </div>
 

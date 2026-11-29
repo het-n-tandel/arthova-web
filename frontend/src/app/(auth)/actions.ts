@@ -41,7 +41,12 @@ export async function registerUser(formData: FormData) {
 
     let dateOfBirth: Date | undefined;
     try {
-      dateOfBirth = new Date(dobRaw);
+      const parsedDate = new Date(dobRaw);
+      const year = parsedDate.getFullYear();
+      if (isNaN(parsedDate.getTime()) || year < 1900 || year > 2100) {
+        return { error: 'Please enter a valid date of birth (year between 1900 and 2026).' };
+      }
+      dateOfBirth = parsedDate;
     } catch {
       return { error: 'Invalid date format' };
     }
