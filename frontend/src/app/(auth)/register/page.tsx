@@ -12,7 +12,6 @@ export default function RegisterPage() {
   const router = useRouter();
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
-  const [selectedBroker, setBroker] = useState<string | null>(null);
   const [showOptional, setShowOptional] = useState(false);
   const [loading, setLoading] = useState(false);
 
@@ -227,31 +226,6 @@ export default function RegisterPage() {
             </div>
           </div>
         )}
-
-        <div className="pt-4 pb-2 border-t border-border-default space-y-3 mt-4">
-          <div className="flex flex-col">
-            <label className="text-[13px] font-medium text-text-primary">Connect Demat Account <span className="text-text-faint font-normal">(Optional)</span></label>
-            <p className="text-[12px] text-text-faint mt-0.5">Automatically sync your portfolio from your broker.</p>
-          </div>
-          <div className="grid grid-cols-2 gap-2">
-            {['Zerodha', 'Groww', 'Upstox', 'Angel One'].map(broker => (
-              <button 
-                key={broker} 
-                type="button" 
-                onClick={() => setBroker(selectedBroker === broker ? null : broker)}
-                className={cn(
-                  "border rounded-[8px] py-2 text-[13px] font-medium transition-all duration-200",
-                  selectedBroker === broker 
-                    ? "border-accent-brass bg-accent-brass/10 text-accent-brass shadow-[0_0_0_1px_var(--accent-brass)]" 
-                    : "border-border-default text-text-secondary bg-bg-base hover:border-text-faint hover:text-text-primary"
-                )}
-              >
-                {broker}
-              </button>
-            ))}
-          </div>
-          <input type="hidden" name="dematBroker" value={selectedBroker || ''} />
-        </div>
 
         <button 
           disabled={loading} 
