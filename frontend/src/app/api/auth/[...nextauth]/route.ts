@@ -5,11 +5,13 @@ import { NextRequest } from "next/server";
 export const { GET } = handlers;
 
 export async function POST(req: NextRequest) {
-  const clientIp = getClientIp(req);
-  const rlKey = `auth-login:${clientIp}`;
-  const rlResult = checkRateLimit(rlKey, { limit: 10, windowMs: 60 * 1000 });
-  if (!rlResult.success) {
-    return rateLimitResponse(rlResult);
+  if (process.env.NODE_ENV === 'production') {
+    const clientIp = getClientIp(req);
+    const rlKey = `auth-login:${clientIp}`;
+    const rlResult = checkRateLimit(rlKey, { limit: 60, windowMs: 60 * 1000 });
+    if (!rlResult.success) {
+      return rateLimitResponse(rlResult);
+    }
   }
   return handlers.POST(req);
 }

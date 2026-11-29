@@ -27,25 +27,36 @@ function LoginForm() {
     }
   }, [emailParam, registered]);
 
-  const handleLogin = async (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError(null);
     setLoading(true);
     
     try {
-      const trimmedEmail = email.trim().toLowerCase();
+      const form = e.currentTarget;
+      const formData = new FormData(form);
+      const formEmail = ((formData.get('email') as string) || email || '').trim().toLowerCase();
+      const formPassword = (formData.get('password') as string) || password || '';
+
+      if (!formEmail || !formPassword) {
+        setError('Please enter both email address and password.');
+        setLoading(false);
+        return;
+      }
+
       const res = await signIn('credentials', {
-        email: trimmedEmail,
-        password,
+        email: formEmail,
+        password: formPassword,
         redirect: false,
       });
       
       if (res?.error) {
+        console.error('Login error response:', res);
         setError('Invalid email or password. Please verify your credentials.');
         setLoading(false);
       } else {
-        router.push('/dashboard');
-        router.refresh();
+        // Full hard navigation guarantees cookies and session state are fresh across all Next.js App Router components
+        window.location.href = '/dashboard';
       }
     } catch (err) {
       console.error('Login error:', err);
@@ -100,6 +111,7 @@ function LoginForm() {
                 required 
                 name="email" 
                 type="email" 
+                autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="name@example.com" 
@@ -118,6 +130,7 @@ function LoginForm() {
                 required 
                 name="password" 
                 type="password" 
+                autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••" 
