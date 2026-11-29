@@ -151,10 +151,8 @@ export function TradeModal({
         throw new Error(data.error || 'Failed to execute trade.');
       }
 
-      // Success
-      queryClient.invalidateQueries({ queryKey: ['holdings'] });
-      queryClient.invalidateQueries({ queryKey: ['networth'] });
-      queryClient.invalidateQueries({ queryKey: ['rebalance-plan'] });
+      // Success - Invalidate all queries so portfolio metrics & total sums immediately recompute
+      await queryClient.invalidateQueries();
 
       setSuccessMsg(
         `Successfully executed ${action.toUpperCase()} order for ${quantity} shares of ${symbol} at ₹${executionPrice.toFixed(2)}.`

@@ -300,9 +300,8 @@ export function AssetActionModal({ assetType, mode, onClose }: Props) {
       }
       return res.json();
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['holdings'] });
-      queryClient.invalidateQueries({ queryKey: ['networth'] });
+    onSuccess: async () => {
+      await queryClient.invalidateQueries();
       onClose();
     }
   });

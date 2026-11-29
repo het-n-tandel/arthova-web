@@ -151,8 +151,7 @@ export default function TaxReportsPage() {
         totalProceeds += stock.cmp * stock.quantity;
       }
 
-      queryClient.invalidateQueries({ queryKey: ['holdings'] });
-      queryClient.invalidateQueries({ queryKey: ['networth'] });
+      await queryClient.invalidateQueries();
 
       setHarvestResult({
         count: targets.length,

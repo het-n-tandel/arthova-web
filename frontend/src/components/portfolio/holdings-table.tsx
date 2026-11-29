@@ -11,7 +11,8 @@ import {
   type SortingState,
 } from '@tanstack/react-table';
 import { useRouter } from 'next/navigation';
-import { Star, ArrowUpDown, Search } from 'lucide-react';
+import { Star, ArrowUpDown, Search, Trash2 } from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
 import { type StockHolding } from '@/lib/mock-data';
 import { useLedgerStore } from '@/lib/store';
 import { DeltaBadge } from '@/components/ui/delta-badge';
@@ -29,6 +30,7 @@ interface HoldingsTableProps {
 const columnHelper = createColumnHelper<StockHolding>();
 
 export function HoldingsTable({ data, className, onRowClick }: HoldingsTableProps) {
+  const queryClient = useQueryClient();
   const [sorting, setSorting] = useState<SortingState>([]);
   const [globalFilter, setGlobalFilter] = useState('');
   const router = useRouter();
@@ -152,8 +154,43 @@ export function HoldingsTable({ data, className, onRowClick }: HoldingsTableProp
           <span className="text-[12px] text-text-faint">{info.getValue()}</span>
         ),
       }),
+      columnHelper.display({
+        id: 'actions',
+        header: 'Action',
+        size: 50,
+        cell: ({ row }) => {
+          const holdingId = (row.original as any).id;
+          if (!holdingId) return null;
+          return (
+            <button
+              type="button"
+              onClick={async (e) => {
+                e.stopPropagation();
+                const name = row.original.name || row.original.symbol;
+                if (!window.confirm(`Permanently remove "${name}" from your portfolio?`)) return;
+                try {
+                  const res = await fetch(`/api/holdings/${holdingId}`, { method: 'DELETE' });
+                  if (res.ok) {
+                    await queryClient.invalidateQueries();
+                  } else {
+                    const errMsg = await res.text();
+                    alert(errMsg || 'Failed to remove holding');
+                  }
+                } catch (err) {
+                  console.error('Failed to delete holding:', err);
+                  alert('Network error while deleting holding');
+                }
+              }}
+              className="p-1 rounded hover:bg-rose-500/10 text-text-faint hover:text-rose-400 transition-all cursor-pointer"
+              title={`Delete ${row.original.name || row.original.symbol}`}
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+            </button>
+          );
+        },
+      }),
     ],
-    [favorites, toggleFavorite]
+    [favorites, toggleFavorite, queryClient]
   );
 
   const table = useReactTable({

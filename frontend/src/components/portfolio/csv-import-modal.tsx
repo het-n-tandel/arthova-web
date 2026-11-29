@@ -69,8 +69,7 @@ export function CsvImportModal({ onClose }: CsvImportModalProps) {
       }
 
       setSuccessResult(data);
-      queryClient.invalidateQueries({ queryKey: ['holdings'] });
-      queryClient.invalidateQueries({ queryKey: ['networth'] });
+      await queryClient.invalidateQueries();
     } catch (err: any) {
       setError(err.message || 'An unexpected error occurred during import');
     } finally {

@@ -2,7 +2,8 @@
 
 import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { PiggyBank, Calendar, Star as StarIcon, Plus, Sparkles, TrendingUp, Layers, Briefcase, LineChart, X } from 'lucide-react';
+import { PiggyBank, Calendar, Star as StarIcon, Plus, Sparkles, TrendingUp, Layers, Briefcase, LineChart, X, Trash2 } from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
 import { formatINR, formatINRCompact, formatDate, cn } from '@/lib/formatters';
 import { SummaryCard } from '@/components/ui/summary-card';
 import { DeltaBadge } from '@/components/ui/delta-badge';
@@ -14,12 +15,29 @@ import { SipCalculatorChart } from '@/components/charts/sip-calculator-chart';
 import { MutualFundPerformanceChart } from '@/components/charts/mf-performance-chart';
 
 export default function MutualFundsPage() {
+  const queryClient = useQueryClient();
   const { mfHoldings, assets } = usePortfolio();
   
   const mfStats = assets.find(a => a.name === 'Mutual Funds') || { invested: 0, current: 0, gain: 0, gainPercent: 0 };
   
   const activeSIPs = mfHoldings.filter(f => f.quantity > 0);
   const totalSIPAmount = mfHoldings.reduce((s, f) => s + (f.quantity * f.avgCost), 0);
+
+  const handleDeleteFund = async (holdingId: string, name: string) => {
+    if (!window.confirm(`Permanently remove "${name}" from your portfolio?`)) return;
+    try {
+      const res = await fetch(`/api/holdings/${holdingId}`, { method: 'DELETE' });
+      if (res.ok) {
+        await queryClient.invalidateQueries();
+      } else {
+        const errMsg = await res.text();
+        alert(errMsg || 'Failed to remove fund holding');
+      }
+    } catch (err) {
+      console.error('Delete fund holding error:', err);
+      alert('Network error while deleting fund');
+    }
+  };
 
   // If user has no active funds, default to Screener tab
   const [activeTab, setActiveTab] = useState<'screener' | 'holdings'>(
@@ -149,14 +167,23 @@ export default function MutualFundsPage() {
                           <DeltaBadge value={((mf.cmp - mf.avgCost) / mf.avgCost) * 100} />
                         </td>
                         <td className="px-4 py-2 text-right">
-                          <button
-                            onClick={() => setInspectedHolding(mf)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-bg-surface-2 hover:bg-accent-brass/10 border border-border-default hover:border-accent-brass/30 text-text-primary text-[11px] font-medium transition-all cursor-pointer"
-                            title="View Interactive NAV & SIP Compounding Graph"
-                          >
-                            <LineChart className="w-3.5 h-3.5 text-accent-brass" />
-                            <span>Graph</span>
-                          </button>
+                          <div className="flex items-center justify-end gap-1.5">
+                            <button
+                              onClick={() => setInspectedHolding(mf)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-bg-surface-2 hover:bg-accent-brass/10 border border-border-default hover:border-accent-brass/30 text-text-primary text-[11px] font-medium transition-all cursor-pointer"
+                              title="View Interactive NAV & SIP Compounding Graph"
+                            >
+                              <LineChart className="w-3.5 h-3.5 text-accent-brass" />
+                              <span>Graph</span>
+                            </button>
+                            <button
+                              onClick={() => handleDeleteFund(mf.id, mf.name)}
+                              className="inline-flex items-center p-1 rounded hover:bg-rose-500/10 text-text-faint hover:text-rose-400 transition-all cursor-pointer"
+                              title="Delete fund holding"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     ))}

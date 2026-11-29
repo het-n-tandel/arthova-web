@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Coins, Plus } from 'lucide-react';
+import { Coins, Plus, Trash2 } from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
 import { formatINR, formatINRCompact, formatDate, cn } from '@/lib/formatters';
 import { SummaryCard } from '@/components/ui/summary-card';
 import { DeltaBadge } from '@/components/ui/delta-badge';
@@ -13,10 +14,27 @@ import { AssetActionModal } from '@/components/ui/asset-action-modal';
 import { EmptyState } from '@/components/ui/empty-state';
 
 export default function GoldSilverPage() {
+  const queryClient = useQueryClient();
   const livePrices = useLedgerStore((s) => s.livePrices);
   const { goldHoldings, assets } = usePortfolio();
   
   const [tradeMetal, setTradeMetal] = useState<'gold' | 'silver' | null>(null);
+
+  const handleDeleteMetal = async (holdingId: string, name: string) => {
+    if (!window.confirm(`Permanently remove "${name}" from your portfolio?`)) return;
+    try {
+      const res = await fetch(`/api/holdings/${holdingId}`, { method: 'DELETE' });
+      if (res.ok) {
+        await queryClient.invalidateQueries();
+      } else {
+        const errMsg = await res.text();
+        alert(errMsg || 'Failed to remove holding');
+      }
+    } catch (err) {
+      console.error('Delete metal error:', err);
+      alert('Network error while deleting holding');
+    }
+  };
 
   const totalStats = assets.find(a => a.name === 'Gold & Silver') || { invested: 0, current: 0, gain: 0, gainPercent: 0 };
   
@@ -110,9 +128,19 @@ export default function GoldSilverPage() {
                       <p className="text-[13px] text-text-primary">{h.name || 'Gold'}</p>
                       <p className="text-[11px] text-text-faint" style={{ fontFamily: 'IBM Plex Mono, monospace', fontVariantNumeric: 'tabular-nums' }}>{h.quantity}g</p>
                     </div>
-                    <div className="text-right">
-                      <p className="text-[13px] text-text-primary" style={{ fontFamily: 'IBM Plex Mono, monospace', fontVariantNumeric: 'tabular-nums' }}>{formatINR(h.quantity * h.cmp)}</p>
-                      <DeltaBadge value={(((h.quantity * h.cmp) - (h.quantity * h.avgCost)) / (h.quantity * h.avgCost)) * 100} />
+                    <div className="flex items-center gap-2">
+                      <div className="text-right">
+                        <p className="text-[13px] text-text-primary" style={{ fontFamily: 'IBM Plex Mono, monospace', fontVariantNumeric: 'tabular-nums' }}>{formatINR(h.quantity * h.cmp)}</p>
+                        <DeltaBadge value={(((h.quantity * h.cmp) - (h.quantity * h.avgCost)) / (h.quantity * h.avgCost)) * 100} />
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteMetal(h.id, h.name || 'Gold')}
+                        className="p-1 rounded hover:bg-rose-500/10 text-text-faint hover:text-rose-400 transition-all cursor-pointer"
+                        title="Delete gold holding"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
                     </div>
                   </div>
                 ))}
@@ -133,9 +161,19 @@ export default function GoldSilverPage() {
                       <p className="text-[13px] text-text-primary">{h.name || 'Silver'}</p>
                       <p className="text-[11px] text-text-faint" style={{ fontFamily: 'IBM Plex Mono, monospace', fontVariantNumeric: 'tabular-nums' }}>{h.quantity}g</p>
                     </div>
-                    <div className="text-right">
-                      <p className="text-[13px] text-text-primary" style={{ fontFamily: 'IBM Plex Mono, monospace', fontVariantNumeric: 'tabular-nums' }}>{formatINR(h.quantity * h.cmp)}</p>
-                      <DeltaBadge value={(((h.quantity * h.cmp) - (h.quantity * h.avgCost)) / (h.quantity * h.avgCost)) * 100} />
+                    <div className="flex items-center gap-2">
+                      <div className="text-right">
+                        <p className="text-[13px] text-text-primary" style={{ fontFamily: 'IBM Plex Mono, monospace', fontVariantNumeric: 'tabular-nums' }}>{formatINR(h.quantity * h.cmp)}</p>
+                        <DeltaBadge value={(((h.quantity * h.cmp) - (h.quantity * h.avgCost)) / (h.quantity * h.avgCost)) * 100} />
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteMetal(h.id, h.name || 'Silver')}
+                        className="p-1 rounded hover:bg-rose-500/10 text-text-faint hover:text-rose-400 transition-all cursor-pointer"
+                        title="Delete silver holding"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
                     </div>
                   </div>
                 ))}
